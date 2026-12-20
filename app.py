@@ -440,13 +440,17 @@ def build_app() -> gr.Blocks:
 
 
 def main() -> None:
-    host = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1")
+    on_hf_space = bool(os.getenv("SPACE_ID"))
+    default_host = "0.0.0.0" if on_hf_space else "127.0.0.1"
+    host = os.getenv("GRADIO_SERVER_NAME", default_host)
     port = int(os.getenv("GRADIO_SERVER_PORT", "7860"))
+    share = os.getenv("GRADIO_SHARE", "false").strip().lower() in {"1", "true", "yes"}
     demo = build_app()
     demo.launch(
         server_name=host,
         server_port=port,
         theme=gr.themes.Soft(),
+        share=share,
         inbrowser=False,
     )
 

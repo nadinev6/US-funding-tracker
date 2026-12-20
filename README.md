@@ -1,3 +1,15 @@
+---
+title: US Small Business Funding Researcher & Tracker
+emoji: 🦞
+colorFrom: red
+colorTo: indigo
+sdk: gradio
+sdk_version: 6.30.0
+app_file: app.py
+pinned: false
+short_description: OpenClaw + Gradio US small business grant researcher, scorer & tracker
+---
+
 <div align="center">
 
 <img src="assets/openclaw-icon.png" alt="OpenClaw Logo" width="110" />
@@ -15,6 +27,7 @@ Built for `#openclawchallenge` (**Workshop Wonders** track, with **NVIDIA OpenSh
   <a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" /></a>
 </p>
 <p>
+  <a href="https://huggingface.co/spaces"><img src="https://img.shields.io/badge/Deploy-Hugging%20Face%20Spaces-FFD21E?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face Spaces Ready" /></a>
   <a href="https://www.grants.gov"><img src="https://img.shields.io/badge/API-Grants.gov%20v1-1B4965?style=flat-square" alt="Grants.gov Public API" /></a>
   <a href="https://www.sbir.gov"><img src="https://img.shields.io/badge/Sources-SBIR.gov%20%7C%20SBA.gov%20%7C%20State%20.gov-2A9D8F?style=flat-square" alt="SBIR SBA State Portals" /></a>
   <a href="https://platform.openai.com"><img src="https://img.shields.io/badge/LLM%20Tool%20Loop-OpenClaw%20%2F%20OpenAI-412991?style=flat-square&logo=openai&logoColor=white" alt="OpenClaw / OpenAI Tool Calling" /></a>
@@ -23,6 +36,27 @@ Built for `#openclawchallenge` (**Workshop Wonders** track, with **NVIDIA OpenSh
 </p>
 
 </div>
+
+---
+
+## Demo & Screenshots
+
+<div align="center">
+  <img src="assets/demo.gif" alt="US Small Business Funding Researcher & Tracker Demo Walkthrough" width="900" />
+  <br />
+  <sub>Full 1280×800 HD walkthrough video: <a href="assets/demo.mp4"><code>assets/demo.mp4</code></a></sub>
+</div>
+
+<details>
+<summary><strong>View Individual UI Screenshots (Tab 1 & Tab 2)</strong></summary>
+
+| Research & Track — Business Profile & Live Search | Eligibility Scoring & Auto-Synced Tracker |
+|---|---|
+| ![Profile Settings](assets/screenshots/01_home_settings.png) | ![Live Tracker Update](assets/screenshots/04_add_to_tracker.png) |
+| **Actionable Funding Brief** | **Community Queue — OpenClaw Verification Pass** |
+| ![Funding Brief](assets/screenshots/05_funding_brief.png) | ![Verification Pass](assets/screenshots/07_community_queue_verified.png) |
+
+</details>
 
 ---
 
@@ -93,13 +127,25 @@ uv venv && uv pip install -r requirements.txt
 pip install -r requirements.txt
 ```
 
-### 2. Run the App
+### 2. Run Locally (or Instant Public Share Link)
 ```bash
+# Local only (http://127.0.0.1:7860)
 python app.py
-```
-Open **http://127.0.0.1:7860** in your browser.
 
-### 3. OpenClaw Runtime Modes (`OPENCLAW_MODE`)
+# Instant temporary public Gradio share URL
+GRADIO_SHARE=true python app.py
+```
+
+### 3. Deploy Permanently to Hugging Face Spaces
+This repository already includes Hugging Face Spaces YAML frontmatter (`sdk: gradio`, `sdk_version: 6.30.0`, `app_file: app.py`):
+
+```bash
+export HF_TOKEN=hf_your_write_token
+python deploy_hf_space.py --repo nadinev6/us-funding-tracker
+```
+*(Or create a new Gradio Space at https://huggingface.co/new-space and link this GitHub repo directly.)*
+
+### 4. OpenClaw Runtime Modes (`OPENCLAW_MODE`)
 In default `OPENCLAW_MODE=auto`, the app detects and uses the best available backend automatically:
 
 1. **OpenClaw Gateway (Recommended):** Start the local gateway in a second terminal:
