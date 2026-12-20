@@ -56,6 +56,7 @@ def main() -> int:
         ignore_patterns=[
             ".git",
             ".git/**",
+            "README.md",
             "__pycache__",
             "**/__pycache__/**",
             "*.pyc",
@@ -65,6 +66,28 @@ def main() -> int:
             "data/.last_search_results.json",
             "data/funding_tracker_export.csv",
         ],
+    )
+
+    space_frontmatter = (
+        "---\n"
+        "title: US Small Business Funding Researcher & Tracker\n"
+        "emoji: 🦞\n"
+        "colorFrom: red\n"
+        "colorTo: indigo\n"
+        "sdk: gradio\n"
+        "sdk_version: 6.30.0\n"
+        "app_file: app.py\n"
+        "pinned: false\n"
+        "short_description: OpenClaw + Gradio US small business grant researcher, scorer & tracker\n"
+        "---\n\n"
+    )
+    readme_body = (ROOT / "README.md").read_text(encoding="utf-8")
+    api.upload_file(
+        path_or_fileobj=(space_frontmatter + readme_body).encode("utf-8"),
+        path_in_repo="README.md",
+        repo_id=repo_id,
+        repo_type="space",
+        commit_message="Add Hugging Face Spaces Gradio 6 README metadata",
     )
     print(f"Live Space deployed! View build & app at: https://huggingface.co/spaces/{repo_id}")
     return 0

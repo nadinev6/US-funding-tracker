@@ -1,15 +1,3 @@
----
-title: US Small Business Funding Researcher & Tracker
-emoji: 🦞
-colorFrom: red
-colorTo: indigo
-sdk: gradio
-sdk_version: 6.30.0
-app_file: app.py
-pinned: false
-short_description: OpenClaw + Gradio US small business grant researcher, scorer & tracker
----
-
 <div align="center">
 
 <img src="assets/openclaw-icon.png" alt="OpenClaw Logo" width="110" />
@@ -137,13 +125,12 @@ GRADIO_SHARE=true python app.py
 ```
 
 ### 3. Deploy Permanently to Hugging Face Spaces
-This repository already includes Hugging Face Spaces YAML frontmatter (`sdk: gradio`, `sdk_version: 6.30.0`, `app_file: app.py`):
+Use the included deployment helper (`deploy_hf_space.py`), which automatically adds the Gradio 6 Spaces YAML metadata during upload while keeping this GitHub README clean:
 
 ```bash
 export HF_TOKEN=hf_your_write_token
 python deploy_hf_space.py --repo nadinev6/us-funding-tracker
 ```
-*(Or create a new Gradio Space at https://huggingface.co/new-space and link this GitHub repo directly.)*
 
 ### 4. OpenClaw Runtime Modes (`OPENCLAW_MODE`)
 In default `OPENCLAW_MODE=auto`, the app detects and uses the best available backend automatically:
