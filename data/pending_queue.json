@@ -1,0 +1,32 @@
+[
+  {
+    "id": "SUB-20261220-001",
+    "url": "https://www.mbda.gov/grants/capital-readiness-program",
+    "scope": "Federal",
+    "state": "ALL",
+    "note": "Federal MBDA Capital Readiness grant supporting early-stage entrepreneurs with technical assistance and non-dilutive capital access.",
+    "submitted_at": "2026-12-20T10:15:00Z",
+    "status": "pending",
+    "verification_reason": "Awaiting OpenClaw verification pass."
+  },
+  {
+    "id": "SUB-20261220-002",
+    "url": "https://www.sba.gov/funding-programs/grants/shuttered-venue-operators-grant",
+    "scope": "Federal",
+    "state": "ALL",
+    "note": "SBA Shuttered Venue Operators Grant \u2014 check if applications are still open.",
+    "submitted_at": "2026-12-20T10:20:00Z",
+    "status": "pending",
+    "verification_reason": "Awaiting OpenClaw verification pass."
+  },
+  {
+    "id": "SUB-20261220-003",
+    "url": "https://free-instant-smallbiz-cash.biz/apply-now",
+    "scope": "State",
+    "state": "NY",
+    "note": "Guaranteed $50k instant NY business grant with $99 processing fee.",
+    "submitted_at": "2026-12-20T10:25:00Z",
+    "status": "pending",
+    "verification_reason": "Awaiting OpenClaw verification pass."
+  }
+]

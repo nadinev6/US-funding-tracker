@@ -1,0 +1,540 @@
+[
+  {
+    "id": "VERIFIED-NY-VENTURES-PRE-SEED-2027",
+    "name": "NY Ventures Pre-Seed & Seed Matching Program (ESD)",
+    "opportunity": "NY Ventures Pre-Seed & Seed Matching Program (ESD)",
+    "scope": "State (NY)",
+    "state": "NY",
+    "country": "US",
+    "agency": "Empire State Development \u2014 NY Ventures",
+    "funding_type": "State Innovation Fund",
+    "amount": "$50,000 - $250,000",
+    "deadline": "2027-06-30",
+    "eligibility": "High-growth early-stage technology companies headquartered in New York State.",
+    "entity_type": "LLC, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early"
+    ],
+    "industries": [
+      "ai",
+      "software",
+      "clean tech",
+      "saas",
+      "developer tools",
+      "deep tech"
+    ],
+    "summary": "Community-verified NY Ventures innovation funding supporting New York pre-seed and early-stage technology founders.",
+    "required_documents": [
+      "NY Business Registration & Pitch Deck",
+      "Cap Table & Use-of-Funds Plan",
+      "Proof of New York State Headquarters"
+    ],
+    "next_steps": [
+      "Confirm NY headquarters and co-investor eligibility on esd.ny.gov.",
+      "Submit intake pitch deck via the NY Ventures portal."
+    ],
+    "url": "https://esd.ny.gov/ny-ventures",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-19T18:00:00Z"
+  },
+  {
+    "id": "VERIFIED-KEEP-IT-LOCAL-FUND",
+    "name": "Keep It Local Business Fund",
+    "opportunity": "Keep It Local Business Fund",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Hello Alice / NAACP Partner Program",
+    "funding_type": "Microgrant",
+    "amount": "$5,000",
+    "deadline": "Rolling",
+    "eligibility": "US small business owners of color driving positive change within their local communities.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "general",
+      "small business",
+      "community",
+      "retail",
+      "services",
+      "local"
+    ],
+    "summary": "Microgrants for small business owners of color looking to drive measurable positive impact within their local communities.",
+    "required_documents": [
+      "US Business Registration / EIN",
+      "Short Community Impact & Use-of-Funds Narrative",
+      "Hello Alice Business Profile"
+    ],
+    "next_steps": [
+      "Check the active Keep It Local Business Fund cycle on Hello Alice.",
+      "Outline concrete community impact metrics and how the microgrant will be deployed."
+    ],
+    "url": "https://helloalice.com/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-KAPOR-CAPITAL",
+    "name": "Kapor Capital Early-Stage Impact Fund",
+    "opportunity": "Kapor Capital Early-Stage Impact Fund",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Kapor Capital",
+    "funding_type": "Early-Stage Equity / Impact Fund",
+    "amount": "$100,000 - $1,500,000",
+    "deadline": "Rolling",
+    "eligibility": "Tech-driven early-stage US startups closing gaps of access, opportunity, or outcome for underrepresented communities (equity investment, not a non-dilutive grant).",
+    "entity_type": "C-Corp, LLC",
+    "eligible_entities": [
+      "C-Corp",
+      "LLC"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early"
+    ],
+    "industries": [
+      "ai",
+      "software",
+      "saas",
+      "developer tools",
+      "healthtech",
+      "edtech",
+      "fintech",
+      "clean tech",
+      "impact"
+    ],
+    "summary": "Invests in tech-driven early-stage startups that close access gaps and build a more equitable society for underrepresented communities.",
+    "required_documents": [
+      "Pitch Deck & Product Demo",
+      "Gap-Closing Impact Thesis & Traction Metrics",
+      "Cap Table & Financial Model"
+    ],
+    "next_steps": [
+      "Confirm whether equity funding fits your capital strategy (Kapor Capital is dilutive VC, not a grant).",
+      "Submit your deck via kaporcapital.com highlighting both market scale and gap-closing impact."
+    ],
+    "url": "https://www.kaporcapital.com/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-FREED-FELLOWSHIP",
+    "name": "The Freed Fellowship Grant",
+    "opportunity": "The Freed Fellowship Grant",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Freed Fellowship",
+    "funding_type": "Microgrant",
+    "amount": "$500/month (plus $2,500 annual eligibility)",
+    "deadline": "Rolling",
+    "eligibility": "Existing US small business owners investing in growth, mentorship, and operational milestones.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "general",
+      "small business",
+      "software",
+      "saas",
+      "services",
+      "ecommerce",
+      "retail"
+    ],
+    "summary": "Rolling $500 grant awarded every month to a US business owner to invest directly in their existing business, plus mentorship feedback.",
+    "required_documents": [
+      "Short Online Business & Growth Plan Application",
+      "Specific Use-of-Funds Breakdown for $500 Grant"
+    ],
+    "next_steps": [
+      "Review current monthly submission cutoff and application terms on freedfellowship.com.",
+      "Draft a crisp 1-paragraph plan showing the immediate ROI of a $500 investment."
+    ],
+    "url": "https://www.freedfellowship.com/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-TIE-WOMEN-PROGRAM",
+    "name": "TiE Women Global Pitch & Grant Program",
+    "opportunity": "TiE Women Global Pitch & Grant Program",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "TiE Global (The Indus Entrepreneurs)",
+    "funding_type": "Equity-Free Cash Prize & Mentorship",
+    "amount": "Up to $50,000",
+    "deadline": "Rolling",
+    "eligibility": "Women-founded or women-led early-stage and growth businesses participating through local TiE chapters (including NY and major US hubs).",
+    "entity_type": "LLC, C-Corp, Sole Prop",
+    "eligible_entities": [
+      "LLC",
+      "C-Corp",
+      "Sole Prop"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "software",
+      "ai",
+      "saas",
+      "clean tech",
+      "consumer",
+      "healthcare",
+      "general",
+      "women-owned"
+    ],
+    "summary": "Equity-free cash prizes for women entrepreneurs paired with structured mentorship, investor access, and global chapter networking.",
+    "required_documents": [
+      "Pitch Deck & Executive Summary",
+      "Founder Equity / Leadership Verification",
+      "Chapter Pitch Competition Application"
+    ],
+    "next_steps": [
+      "Identify your nearest US TiE chapter (e.g., TiE New York) on tiewomen.org.",
+      "Prepare a 5-minute pitch deck focused on traction, revenue model, and scalability."
+    ],
+    "url": "https://tiewomen.org/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-SHE-SEALS-THE-DEAL",
+    "name": "She Seals the Deal Grant",
+    "opportunity": "She Seals the Deal Grant",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Jennifer Blake Co. / JBG Ventures",
+    "funding_type": "Private Business Grant",
+    "amount": "$5,000",
+    "deadline": "Rolling",
+    "eligibility": "US women-owned small businesses (under $1M revenue) ready to turn $5,000 into a repeatable revenue-generating system. Note: runs in periodic cycles and may carry a nominal review fee.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "services",
+      "consulting",
+      "saas",
+      "ecommerce",
+      "small business",
+      "women-owned",
+      "general"
+    ],
+    "summary": "Grant awarding $5,000 to women-owned businesses ready to build a repeatable revenue-generating system.",
+    "required_documents": [
+      "Revenue Growth System Plan ($5,000 Deployment Roadmap)",
+      "Business Overview & Current Revenue Verification"
+    ],
+    "next_steps": [
+      "Verify the next open cycle dates and confirm any administrative application fee before applying.",
+      "Map how $5,000 will directly create measurable, repeatable sales or customer acquisition."
+    ],
+    "url": "https://www.jenniferblake.co/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-BREAKTHROUGH-GRANT",
+    "name": "The Breakthrough Grant (Her Agenda)",
+    "opportunity": "The Breakthrough Grant (Her Agenda)",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Her Agenda",
+    "funding_type": "Non-Dilutive Small Business Grant",
+    "amount": "$5,000",
+    "deadline": "Rolling",
+    "eligibility": "Ambitious US women entrepreneurs operating a business ready to break through growth barriers.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "general",
+      "small business",
+      "media",
+      "software",
+      "services",
+      "consumer",
+      "women-owned"
+    ],
+    "summary": "Awards $5,000 to an ambitious woman entrepreneur ready to break through barriers and take her business to the next level.",
+    "required_documents": [
+      "Founder Story & Business Milestone Essay",
+      "Use-of-Funds Plan for $5,000 Award",
+      "Proof of US Business Operation"
+    ],
+    "next_steps": [
+      "Check the active Breakthrough Grant window on heragenda.com/breakthrough/.",
+      "Prepare a concise narrative explaining the specific growth bottleneck this $5,000 unlocks."
+    ],
+    "url": "https://heragenda.com/breakthrough/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-ATT-SHES-CONNECTED",
+    "name": "AT&T She's Connected Contest",
+    "opportunity": "AT&T She's Connected Contest",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "AT&T Business",
+    "funding_type": "Corporate Small Business Grant Contest",
+    "amount": "Up to $50,000 + AT&T Connectivity Package",
+    "deadline": "Rolling",
+    "eligibility": "US women-owned small businesses (50 or fewer employees) making a positive impact in their local communities.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "general",
+      "small business",
+      "community",
+      "retail",
+      "services",
+      "software",
+      "women-owned"
+    ],
+    "summary": "Supports small businesses making a positive impact within their local communities with cash grants, media visibility, and connectivity support.",
+    "required_documents": [
+      "Contest Application & Community Impact Story",
+      "Short Business Overview Video / Media Assets",
+      "US Small Business Eligibility Verification (<= 50 employees)"
+    ],
+    "next_steps": [
+      "Track the annual contest opening window at att.com/shesconnected/.",
+      "Gather customer testimonials and local community impact metrics."
+    ],
+    "url": "https://www.att.com/shesconnected/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-WALMART-SPARK-GOOD",
+    "name": "The Walmart Foundation \u2014 Spark Good Local Grants",
+    "opportunity": "The Walmart Foundation \u2014 Spark Good Local Grants",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Walmart Foundation / Walmart & Sam's Club",
+    "funding_type": "Quarterly Nonprofit Grant",
+    "amount": "$250 - $5,000",
+    "deadline": "Rolling",
+    "eligibility": "Registered US 501(c)(3) nonprofits, public schools, and local government entities applying through local Walmart and Sam's Club facilities (for-profit LLCs/C-Corps are not eligible).",
+    "entity_type": "Nonprofit",
+    "eligible_entities": [
+      "Nonprofit"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "nonprofit",
+      "community",
+      "education",
+      "workforce",
+      "sustainability",
+      "food"
+    ],
+    "summary": "Quarterly nonprofit grants ($250\u2013$5,000) awarded through local Walmart stores, Sam's Clubs, and distribution centers.",
+    "required_documents": [
+      "IRS 501(c)(3) Verification via Deed / CyberGrants Portal",
+      "Local Facility Selection & Community Program Summary",
+      "Itemized Local Project Budget"
+    ],
+    "next_steps": [
+      "Verify 501(c)(3) nonprofit status (note: for-profit entities do not qualify).",
+      "Register in Walmart Spark Good and submit during the current quarterly grant cycle."
+    ],
+    "url": "https://www.walmart.org/sparkgood",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-KICKSTARTER-CULTURE-FUND",
+    "name": "The Kickstarter Culture Fund (Forward Funds)",
+    "opportunity": "The Kickstarter Culture Fund (Forward Funds)",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Kickstarter Forward Funds",
+    "funding_type": "Creator & Cultural Contribution Fund",
+    "amount": "Varies (Campaign Pledges)",
+    "deadline": "Rolling",
+    "eligibility": "Independent US creators and creative small businesses running Kickstarter campaigns in Arts, Fashion, Film, and Music.",
+    "entity_type": "Sole Prop, LLC, Nonprofit",
+    "eligible_entities": [
+      "Sole Prop",
+      "LLC",
+      "Nonprofit"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early"
+    ],
+    "industries": [
+      "arts",
+      "fashion",
+      "film",
+      "music",
+      "creative",
+      "media",
+      "design"
+    ],
+    "summary": "Supports independent creators in Arts, Fashion, Film, and Music through direct contributions to their live Kickstarter campaigns.",
+    "required_documents": [
+      "Active or Draft Kickstarter Campaign Page",
+      "Creative Project Budget & Fulfillment Plan",
+      "Creator Portfolio / Sample Work"
+    ],
+    "next_steps": [
+      "Review Forward Funds eligibility categories at kickstarter.com/forward-funds.",
+      "Prepare your campaign story, visual trailer, and reward fulfillment budget."
+    ],
+    "url": "https://www.kickstarter.com/forward-funds",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-HONEYCOMB-CELEBRATION-GRANT",
+    "name": "Honeycomb Celebration Grant (via IFundWomen)",
+    "opportunity": "Honeycomb Celebration Grant (via IFundWomen)",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Honeycomb Credit / IFundWomen",
+    "funding_type": "Unrestricted Small Business Grant",
+    "amount": "$5,000",
+    "deadline": "Rolling",
+    "eligibility": "US small business owners seeking $5,000 in unrestricted funding to take a meaningful next step in their business.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "general",
+      "small business",
+      "food",
+      "retail",
+      "services",
+      "software",
+      "local"
+    ],
+    "summary": "Awards one small business owner $5,000 in unrestricted funding to take a meaningful next step within their business.",
+    "required_documents": [
+      "IFundWomen Universal Grant Application Profile",
+      "Short Growth Milestone & Use-of-Funds Statement"
+    ],
+    "next_steps": [
+      "Check current application dates on ifundwomen.com/grants/ifw-honeycomb-celebration-grant.",
+      "Complete your IFundWomen grant profile so you can apply rapidly to upcoming cycles."
+    ],
+    "url": "https://www.ifundwomen.com/grants/ifw-honeycomb-celebration-grant",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-HUSTLERS-MICROGRANT",
+    "name": "Hustler's Microgrant (HerSuiteSpot)",
+    "opportunity": "Hustler's Microgrant (HerSuiteSpot)",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "HerSuiteSpot",
+    "funding_type": "Microgrant",
+    "amount": "$1,000",
+    "deadline": "Rolling",
+    "eligibility": "US entrepreneurs and small business owners with bold ideas and a clear execution plan for accelerating their business.",
+    "entity_type": "LLC, Sole Prop, C-Corp",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "general",
+      "small business",
+      "software",
+      "ecommerce",
+      "services",
+      "women-owned"
+    ],
+    "summary": "Microgrant for entrepreneurs and business owners with bold ideas and a clear plan for how the grant will accelerate their business.",
+    "required_documents": [
+      "Short Business Pitch & Execution Plan",
+      "Itemized $1,000 Acceleration Budget"
+    ],
+    "next_steps": [
+      "Review open cycle deadlines and terms at hersuitespot.com/hustlersgrant/.",
+      "Outline the specific 90-day business milestone the $1,000 microgrant will fund."
+    ],
+    "url": "https://www.hersuitespot.com/hustlersgrant/",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-20T11:50:00Z"
+  }
+]

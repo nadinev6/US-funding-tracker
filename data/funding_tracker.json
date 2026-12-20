@@ -1,0 +1,34 @@
+[
+  {
+    "id": "SAMPLE-NSF-SBIR-2026",
+    "opportunity": "[Sample] NSF Small Business Innovation Research (SBIR) Phase I",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "National Science Foundation (NSF)",
+    "funding_type": "SBIR/STTR Grant",
+    "amount": "Up to $305,000",
+    "deadline": "2027-03-05",
+    "fit_score": 92,
+    "status": "Shortlisted",
+    "url": "https://seedfund.nsf.gov/",
+    "notes": "Sample starter entry. Requires Project Pitch approval before full Phase I proposal.",
+    "is_sample": true
+  },
+  {
+    "id": "SAMPLE-NY-ESD-INNOV-2026",
+    "opportunity": "[Sample] Empire State Development (ESD) Small Business Innovation Grant",
+    "scope": "State (NY)",
+    "state": "NY",
+    "country": "US",
+    "agency": "Empire State Development (NY)",
+    "funding_type": "State Economic Development Grant",
+    "amount": "$25,000 - $150,000",
+    "deadline": "2027-02-15",
+    "fit_score": 88,
+    "status": "Researching",
+    "url": "https://esd.ny.gov/",
+    "notes": "Sample starter entry. Supports NY-registered early-stage technology and innovation businesses.",
+    "is_sample": true
+  }
+]

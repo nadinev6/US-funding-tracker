@@ -1,0 +1,135 @@
+version: 1
+
+# NVIDIA OpenShell Sandbox Policy for US Small Business Funding Researcher & Tracker
+# Enforces deny-by-default egress and Landlock filesystem isolation.
+# Apply with:
+#   openshell policy set us-funding-tracker --policy security/openshell_policy.yaml --wait
+
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /etc/ssl
+    - /etc/resolv.conf
+    - /app/app.py
+    - /app/agent
+    - /app/skills
+    - /app/security
+  read_write:
+    - /app/data
+    - /tmp
+    - /dev/null
+
+network_policies:
+  # 1. Grants.gov Public Search & Opportunity API
+  grants_gov_api:
+    name: grants_gov_api
+    endpoints:
+      - host: api.grants.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: /v1/api/search2
+          - allow:
+              method: POST
+              path: /v1/api/fetchOpportunity
+          - allow:
+              method: GET
+              path: /v1/api/**
+      - host: www.grants.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3
+      - path: /usr/local/bin/python3
+
+  # 2. Federal Small Business & Innovation Portals (Read-Only)
+  federal_funding_portals:
+    name: federal_funding_portals
+    endpoints:
+      - host: www.sbir.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: api.www.sbir.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.sba.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: seedfund.nsf.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.mbda.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3
+      - path: /usr/local/bin/python3
+
+  # 3. Approved US State Economic Development Portals (Read-Only)
+  state_economic_dev_portals:
+    name: state_economic_dev_portals
+    endpoints:
+      - host: esd.ny.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: calosba.ca.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: gov.texas.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: dceo.illinois.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.mass.gov
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.floridajobs.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3
+      - path: /usr/local/bin/python3
+
+  # 4. Local OpenClaw Gateway (Loopback only; no arbitrary external egress)
+  openclaw_local_gateway:
+    name: openclaw_local_gateway
+    endpoints:
+      - host: 127.0.0.1
+        port: 18789
+        access: full
+        tls: skip
+    binaries:
+      - path: /usr/bin/python3
+      - path: /usr/local/bin/python3
+      - path: /usr/local/bin/node
