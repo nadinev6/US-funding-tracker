@@ -48,6 +48,10 @@ Always inspect the saved business profile when tailoring recommendations, and us
    - Never fetch untrusted or private-network URLs directly via shell tools; `verify-queue` enforces domain trust checks (`.gov`, `.edu`, `.org`, known foundations), deduplication against `data/verified_catalog.json`, and active/expired gating.
 
 ## Response Style
-- Present search results as numbered entries (`#1`, `#2`, `#3`...) with **Scope**, **Amount**, **Deadline**, **Fit Score**, and official portal link.
+- Present each funding opportunity as a scannable card block separated by `---` dividers:
+  - Heading: `### #1. <Opportunity Name>`
+  - Score & link line: `**Fit Score:** <score>/100 (<grade>) · [Official Portal](<url>)`
+  - Short bullets for **Amount**, human-readable **Deadline** (e.g., `June 30, 2027` or `Rolling`), and **Type / Scope**.
+  - Muted ID at bottom (`<sub>ID: ...</sub>`). Do not wrap normal values like dates, states, or statuses in backticks.
 - Clearly call out **matched criteria** and **potential disqualifiers** (e.g., entity type or state mismatch).
 - After any `tracker` write, state clearly what was added, updated, or removed so the user sees it synced in the live tracker panel.

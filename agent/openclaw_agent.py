@@ -13,6 +13,7 @@ from typing import Any
 
 from .config import BASE_DIR, SKILLS_DIR, STATE_NAMES, TRACKER_STATUSES
 from .tools import (
+    format_human_date,
     generate_brief,
     load_business_profile,
     load_last_search_results,
@@ -445,7 +446,11 @@ class FundingResearcherAgent:
             "You are an OpenClaw US Small Business Funding Researcher & Tracker agent. "
             "Always use the provided tools to search US federal/state grants, score eligibility "
             "against the saved business profile, manage data/funding_tracker.json, and generate briefs. "
-            "Never fabricate deadlines or tracker updates without calling the tool.\n\n"
+            "Never fabricate deadlines or tracker updates without calling the tool. "
+            "Format each opportunity as a clean scannable card with a '### #N. Title' heading, "
+            "a '**Fit Score:** ... · [Official Portal](url)' line, short bullet points for Amount, "
+            "human-readable Deadline (e.g. June 30, 2027), and Type/Scope, separated by '---' dividers. "
+            "Avoid backticks around normal values like dates, states, or statuses.\n\n"
             f"Current Business Profile:\n{json.dumps(profile, indent=2)}"
         )
 
@@ -552,7 +557,7 @@ class FundingResearcherAgent:
 
         # Step A: Search
         if wants_search:
-            state = _extract_state_from_text(message, profile.get("state", "NY"))
+            state = _extract_state_from_text(message, profile.get("state", "NY")).upper()
             scope = _extract_scope_from_text(message)
             search_out = self._dispatch_tool(
                 "search_us_grants",
@@ -560,29 +565,7 @@ class FundingResearcherAgent:
                 allow_network=allow_network,
             )
             opps = search_out.get("opportunities", [])
-            lines = [
-                f"### US Funding Search Results ({state} / Scope: `{scope}`)",
-                f"*{search_out.get('note', '')}*",
-                "",
-            ]
-            if not opps:
-                lines.append("No matching opportunities found. Try broadening your keywords or selecting `all` scope.")
-            else:
-                for opp in opps:
-                    sc = score_eligibility(opp, profile)
-                    lines.append(
-                        f"**#{opp['rank']}. {opp['opportunity']}** (`{opp['id']}`)\n"
-                        f"- **Scope:** {opp['scope']} | **Type:** {opp.get('funding_type', 'Grant')} | "
-                        f"**Amount:** {opp.get('amount', 'TBD')} | **Deadline:** `{opp.get('deadline', 'Rolling')}`\n"
-                        f"- **Quick Fit Score:** **{sc.get('fit_score', 0)}/100** ({sc.get('grade', '')}) — "
-                        f"[Portal]({opp.get('url', '')})"
-                    )
-                lines.append("")
-                lines.append(
-                    "Next: ask me to **\"Score the top 3 against my profile\"**, "
-                    "**\"Add #1 to my tracker as Drafting\"**, or **\"Generate a brief for #1\"**."
-                )
-            sections.append("\n".join(lines))
+            sections.append(self._format_search_results(opps, state, scope, search_out.get("note", ""), profile))
 
         # Step B: Score Eligibility
         if wants_score:
@@ -626,11 +609,16 @@ class FundingResearcherAgent:
             else:
                 it = res["item"]
                 verb = "Updated existing entry in" if res.get("updated_existing") else "Added to"
+                amount_pretty = str(it.get("amount", "TBD")).replace(" - ", " – ")
+                deadline_pretty = format_human_date(it.get("deadline"))
                 sections.append(
-                    f"### Tracker Updated\n"
-                    f"{verb} `data/funding_tracker.json`: **{it['opportunity']}** (`{it['id']}`)\n"
-                    f"- **Scope:** {it['scope']} | **Amount:** {it['amount']} | **Deadline:** `{it['deadline']}`\n"
-                    f"- **Fit Score:** **{it['fit_score']}/100** | **Status:** `{it['status']}`"
+                    f"### Tracker Updated\n\n"
+                    f"{verb} your Funding Tracker: **{it['opportunity']}**\n\n"
+                    f"- **Status:** {it['status']} · **Fit Score:** {it['fit_score']}/100\n"
+                    f"- **Amount:** {amount_pretty}\n"
+                    f"- **Deadline:** {deadline_pretty}\n"
+                    f"- **Scope:** {it['scope']}\n\n"
+                    f"<sub>ID: {it['id']}</sub>"
                 )
 
         # Step D: Update Tracker Status
@@ -647,8 +635,9 @@ class FundingResearcherAgent:
             else:
                 it = res["item"]
                 sections.append(
-                    f"### Tracker Status Updated\n"
-                    f"Updated **{it['opportunity']}** (`{it['id']}`) -> **`{it['status']}`**."
+                    f"### Tracker Status Updated\n\n"
+                    f"Updated **{it['opportunity']}** to **{it['status']}**.\n\n"
+                    f"<sub>ID: {it['id']}</sub>"
                 )
 
         # Step E: Remove from Tracker
@@ -667,8 +656,9 @@ class FundingResearcherAgent:
                 else:
                     rem = res["removed"]
                     sections.append(
-                        f"### Removed from Tracker\n"
-                        f"Removed **{rem['opportunity']}** (`{rem['id']}`). Remaining tracked items: **{res['count']}**."
+                        f"### Removed from Tracker\n\n"
+                        f"Removed **{rem['opportunity']}**. Remaining tracked items: **{res['count']}**.\n\n"
+                        f"<sub>ID: {rem['id']}</sub>"
                     )
 
         # Step F: Generate Brief
@@ -691,46 +681,36 @@ class FundingResearcherAgent:
             if not items:
                 sections.append("Your funding tracker is currently empty. Ask me to search for grants and add one!")
             else:
-                lines = [f"### Saved Funding Tracker ({len(items)} items)"]
+                cards = [f"### Saved Funding Tracker ({len(items)} items)"]
                 for idx, it in enumerate(items, start=1):
-                    lines.append(
-                        f"{idx}. **{it.get('opportunity')}** (`{it.get('id')}`) — "
-                        f"{it.get('scope')} | {it.get('amount')} | Due: `{it.get('deadline')}` | "
-                        f"Fit: **{it.get('fit_score')}/100** | Status: `{it.get('status')}`"
+                    amount_pretty = str(it.get("amount", "TBD")).replace(" - ", " – ")
+                    deadline_pretty = format_human_date(it.get("deadline"))
+                    cards.append(
+                        f"### #{idx}. {it.get('opportunity')}\n"
+                        f"**Status:** {it.get('status')} · **Fit Score:** {it.get('fit_score')}/100\n\n"
+                        f"- **Amount:** {amount_pretty}\n"
+                        f"- **Deadline:** {deadline_pretty}\n"
+                        f"- **Scope:** {it.get('scope')}\n\n"
+                        f"<sub>ID: {it.get('id')}</sub>"
                     )
-                sections.append("\n".join(lines))
+                sections.append("\n\n---\n\n".join(cards))
 
         # Fallback: default to a profile-aware search if intent wasn't matched
         if not sections:
-            state = _extract_state_from_text(message, profile.get("state", "NY"))
+            state = _extract_state_from_text(message, profile.get("state", "NY")).upper()
+            scope = _extract_scope_from_text(message)
             search_out = self._dispatch_tool(
                 "search_us_grants",
                 {
                     "query": message or profile.get("industry_keywords", "small business"),
                     "state": state,
-                    "scope": _extract_scope_from_text(message),
+                    "scope": scope,
                     "limit": 5,
                 },
                 allow_network=allow_network,
             )
             opps = search_out.get("opportunities", [])
-            lines = [
-                f"### Top Matching US Funding Opportunities ({profile.get('state', 'NY')} / {profile.get('entity_type', 'LLC')})",
-                f"*{search_out.get('note', '')}*",
-                "",
-            ]
-            for opp in opps:
-                sc = score_eligibility(opp, profile)
-                lines.append(
-                    f"**#{opp['rank']}. {opp['opportunity']}** — {opp['scope']} | {opp.get('amount')} | "
-                    f"Deadline: `{opp.get('deadline')}` | Fit: **{sc.get('fit_score')}/100**"
-                )
-            lines.append("")
-            lines.append(
-                "Try: *\"Score the top 3 against my profile\"*, *\"Add #1 to my tracker as Drafting\"*, "
-                "or *\"Generate a brief for #1\"*."
-            )
-            sections.append("\n".join(lines))
+            sections.append(self._format_search_results(opps, state, scope, search_out.get("note", ""), profile))
 
         return "\n\n---\n\n".join(sections)
 
@@ -751,27 +731,73 @@ class FundingResearcherAgent:
         return None
 
     @staticmethod
+    def _format_search_results(
+        opps: list[dict[str, Any]],
+        state: str,
+        scope: str,
+        note: str,
+        profile: dict[str, Any],
+    ) -> str:
+        scope_label = "Federal & State" if scope == "all" else scope.title()
+        header = f"## US Funding Opportunities — {state.upper()} ({scope_label})\n*{note}*"
+        if not opps:
+            return (
+                f"{header}\n\n"
+                "No matching opportunities found. Try broadening your keywords or searching across all scopes."
+            )
+
+        blocks: list[str] = [header]
+        for opp in opps:
+            sc = score_eligibility(opp, profile)
+            amount_pretty = str(opp.get("amount", "TBD")).replace(" - ", " – ")
+            deadline_pretty = format_human_date(opp.get("deadline"))
+            url = str(opp.get("url") or "").strip()
+            portal_part = f" · [Official Portal]({url})" if url else ""
+            blocks.append(
+                f"### #{opp['rank']}. {opp['opportunity']}\n"
+                f"**Fit Score:** {sc.get('fit_score', 0)}/100 ({sc.get('grade', '')}){portal_part}\n\n"
+                f"- **Amount:** {amount_pretty}\n"
+                f"- **Deadline:** {deadline_pretty}\n"
+                f"- **Type:** {opp.get('funding_type', 'Grant')} · {opp['scope']}\n\n"
+                f"<sub>ID: {opp['id']}</sub>"
+            )
+
+        blocks.append(
+            "**Next steps:** Ask me to *\"Score the top 3 against my profile\"*, "
+            "*\"Add #1 to my tracker as Drafting\"*, or *\"Generate a brief for #1\"*."
+        )
+        return "\n\n---\n\n".join(blocks)
+
+    @staticmethod
     def _format_score_cards(scores: list[dict[str, Any]], profile: dict[str, Any]) -> str:
-        lines = [
-            f"### Eligibility Fit Evaluation (`{profile.get('country', 'US')}-{profile.get('state', 'NY')}` | "
-            f"`{profile.get('entity_type', 'LLC')}` | `{profile.get('stage', 'Early')}`)",
-            "",
-        ]
+        country = str(profile.get("country", "US")).upper()
+        state = str(profile.get("state", "NY")).upper()
+        header = (
+            f"## Eligibility Fit Evaluation\n"
+            f"*Profile: {country}-{state} · {profile.get('entity_type', 'LLC')} · {profile.get('stage', 'Early')}*"
+        )
+        blocks: list[str] = [header]
         for idx, s in enumerate(scores, start=1):
             if s.get("error"):
-                lines.append(f"- {s['error']}")
+                blocks.append(f"- {s['error']}")
                 continue
             b = s.get("breakdown", {})
-            lines.append(
-                f"**{idx}. {s['opportunity']}** (`{s['opportunity_id']}`) — **{s['fit_score']}/100 ({s['grade']})**\n"
-                f"- **Scope:** {s.get('scope')} | **Amount:** {s.get('amount')} | **Deadline:** `{s.get('deadline')}`\n"
-                f"- **Breakdown:** Geography `{b.get('geography', 0)}/25`, Entity `{b.get('entity_type', 0)}/25`, "
-                f"Stage `{b.get('stage', 0)}/25`, Industry `{b.get('industry', 0)}/25`"
-            )
+            amount_pretty = str(s.get("amount", "TBD")).replace(" - ", " – ")
+            deadline_pretty = format_human_date(s.get("deadline"))
+            card_lines = [
+                f"### #{idx}. {s['opportunity']}",
+                f"**Fit Score:** {s['fit_score']}/100 ({s['grade']})",
+                "",
+                f"- **Amount:** {amount_pretty} · **Deadline:** {deadline_pretty} · **Scope:** {s.get('scope')}",
+                f"- **Score Breakdown:** Geography {b.get('geography', 0)}/25 · Entity {b.get('entity_type', 0)}/25 · "
+                f"Stage {b.get('stage', 0)}/25 · Industry {b.get('industry', 0)}/25",
+            ]
             if s.get("matched_criteria"):
-                lines.append("- **Matched:** " + "; ".join(s["matched_criteria"]))
+                card_lines.append("- **Matched:** " + "; ".join(s["matched_criteria"]))
             if s.get("potential_disqualifiers"):
-                lines.append("- **Potential Disqualifiers / Risks:** " + "; ".join(s["potential_disqualifiers"]))
-            lines.append(f"- **Recommendation:** {s.get('recommendation', '')}")
-            lines.append("")
-        return "\n".join(lines).strip()
+                card_lines.append("- **Risks / Disqualifiers:** " + "; ".join(s["potential_disqualifiers"]))
+            card_lines.append(f"- **Recommendation:** {s.get('recommendation', '')}")
+            card_lines.append("")
+            card_lines.append(f"<sub>ID: {s['opportunity_id']}</sub>")
+            blocks.append("\n".join(card_lines))
+        return "\n\n---\n\n".join(blocks)

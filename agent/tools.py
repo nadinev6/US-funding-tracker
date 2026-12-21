@@ -208,6 +208,42 @@ def _parse_deadline(deadline_str: str | None) -> date | None:
     return None
 
 
+def format_human_date(raw: str | None, short: bool = False) -> str:
+    """Format ISO/US date strings into readable dates like 'June 30, 2027' or 'Jun 30, 2027'."""
+    if not raw:
+        return "Rolling"
+    parsed = _parse_deadline(raw)
+    if not parsed:
+        return str(raw).strip() or "Rolling"
+    month = parsed.strftime("%b" if short else "%B")
+    return f"{month} {parsed.day}, {parsed.year}"
+
+
+def format_compact_amount(raw: str | None) -> str:
+    """Compact verbose dollar ranges for narrow table cells (e.g., '$25,000 - $150,000' -> '$25k–$150k')."""
+    text = str(raw or "TBD").strip()
+    if not text:
+        return "TBD"
+    if "see nofo" in text.lower():
+        return "See NOFO"
+    if "see official portal" in text.lower():
+        return "See Portal"
+
+    def _shrink_dollar(match: re.Match[str]) -> str:
+        num = int(match.group(1).replace(",", ""))
+        if num >= 1_000_000 and num % 100_000 == 0:
+            val = num / 1_000_000
+            return f"${val:g}M"
+        if num >= 1_000 and num % 1_000 == 0:
+            return f"${num // 1_000}k"
+        return f"${num:,}"
+
+    compact = re.sub(r"\$([0-9]{1,3}(?:,[0-9]{3})+)", _shrink_dollar, text)
+    compact = re.sub(r"/month\b", "/mo", compact, flags=re.I)
+    compact = re.sub(r"\s*[-–]\s*", "–", compact)
+    return compact
+
+
 def _normalize_date_str(raw: str | None) -> str:
     parsed = _parse_deadline(raw)
     if parsed:
@@ -854,20 +890,23 @@ def generate_brief(opportunity_id: str, allow_network: bool = True) -> dict[str,
 
     dl_str = str(opp.get("deadline") or "Rolling")
     dl_date = _parse_deadline(dl_str)
+    dl_pretty = format_human_date(dl_str)
     timeline_note = (
-        f"Closes on {dl_str} ({max(0, (dl_date - date.today()).days)} days remaining)."
+        f"{dl_pretty} ({max(0, (dl_date - date.today()).days)} days remaining)"
         if dl_date
-        else "Rolling deadline — applications reviewed on an ongoing basis."
+        else "Rolling — applications reviewed on an ongoing basis"
     )
 
+    portal_url = str(opp.get("url") or "").strip()
+    portal_link = f" · [Official Portal]({portal_url})" if portal_url else ""
     lines = [
         f"### Funding Brief: {opp.get('opportunity')}",
-        f"- **ID:** `{opp.get('id')}` | **Scope:** {opp.get('scope')} | **Type:** {opp.get('funding_type', 'Grant')}",
-        f"- **Agency:** {opp.get('agency', 'N/A')}",
-        f"- **Funding Amount:** {opp.get('amount', 'TBD')}",
+        f"**Fit Score:** {scoring.get('fit_score', 0)}/100 ({scoring.get('grade', 'N/A')}){portal_link}",
+        "",
+        f"- **Amount:** {str(opp.get('amount', 'TBD')).replace(' - ', ' – ')}",
         f"- **Deadline:** {timeline_note}",
-        f"- **Official Portal:** {opp.get('url', 'N/A')}",
-        f"- **Eligibility Fit Score:** **{scoring.get('fit_score', 0)}/100** ({scoring.get('grade', 'N/A')})",
+        f"- **Type:** {opp.get('funding_type', 'Grant')} · {opp.get('scope', 'Federal')}",
+        f"- **Agency:** {opp.get('agency', 'N/A')}",
         "",
         "**Summary**",
         synopsis_excerpt or str(opp.get("summary") or "No synopsis available."),
@@ -875,9 +914,9 @@ def generate_brief(opportunity_id: str, allow_network: bool = True) -> dict[str,
         "**Eligibility Highlights**",
     ]
     for item in scoring.get("matched_criteria", []):
-        lines.append(f"- [Match] {item}")
+        lines.append(f"- Match: {item}")
     for item in scoring.get("potential_disqualifiers", []):
-        lines.append(f"- [Risk] {item}")
+        lines.append(f"- Risk: {item}")
 
     lines.append("")
     lines.append("**Required Documents**")
@@ -888,6 +927,9 @@ def generate_brief(opportunity_id: str, allow_network: bool = True) -> dict[str,
     lines.append("**Recommended Next Steps**")
     for idx, step in enumerate(next_steps, start=1):
         lines.append(f"{idx}. {step}")
+
+    lines.append("")
+    lines.append(f"<sub>ID: {opp.get('id')}</sub>")
 
     return {
         "opportunity_id": opp.get("id"),
