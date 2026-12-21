@@ -177,6 +177,19 @@ label span, .block > label {
     word-break: break-word !important;
     vertical-align: top !important;
 }
+#queue-table td:nth-child(2),
+#queue-table td:nth-child(3),
+#queue-table td:nth-child(4) {
+    white-space: nowrap !important;
+    word-break: normal !important;
+}
+
+/* Consistent single-line button sizing across both tabs */
+button.primary, button.secondary {
+    white-space: nowrap !important;
+    min-height: 42px !important;
+    padding: 8px 22px !important;
+}
 
 /* Subtle muted status bar */
 .meta-banner p {
@@ -442,7 +455,7 @@ def build_app() -> gr.Blocks:
                         placeholder="e.g., AI, software, clean tech, developer tools, small business SaaS",
                     )
                     with gr.Row():
-                        save_btn = gr.Button("Save Profile", variant="primary", scale=0)
+                        save_btn = gr.Button("Save Profile", variant="primary", scale=0, min_width=180)
                         save_status = gr.Markdown("")
 
                 # OpenClaw Researcher Chat (full width for airy, scannable cards)
@@ -481,12 +494,13 @@ def build_app() -> gr.Blocks:
                 gr.Markdown("### Funding Tracker")
                 with gr.Row():
                     tracker_summary = gr.Markdown(format_tracker_summary())
-                    refresh_btn = gr.Button("Refresh", variant="secondary", scale=0)
+                    refresh_btn = gr.Button("Refresh", variant="secondary", scale=0, min_width=140)
                     export_btn = gr.DownloadButton(
                         label="Export CSV",
                         value=initial_csv,
                         variant="secondary",
                         scale=0,
+                        min_width=150,
                     )
 
                 tracker_df = gr.Dataframe(
@@ -538,8 +552,13 @@ def build_app() -> gr.Blocks:
                 )
 
                 with gr.Row():
-                    submit_btn = gr.Button("Submit for Verification", variant="primary", scale=0)
-                    submit_feedback = gr.Markdown("")
+                    submit_btn = gr.Button(
+                        "Submit for Verification",
+                        variant="primary",
+                        scale=0,
+                        min_width=240,
+                    )
+                submit_feedback = gr.Markdown("")
 
                 gr.Markdown("### Queue Status")
                 queue_summary = gr.Markdown(format_queue_summary())
@@ -548,7 +567,7 @@ def build_app() -> gr.Blocks:
                     value=format_queue_rows(),
                     headers=QUEUE_HEADERS,
                     datatype=["str", "str", "str", "str", "str"],
-                    column_widths=["33%", "10%", "8%", "11%", "38%"],
+                    column_widths=["32%", "12%", "10%", "12%", "34%"],
                     type="array",
                     interactive=False,
                     wrap=True,
@@ -556,9 +575,19 @@ def build_app() -> gr.Blocks:
                 )
 
                 with gr.Row():
-                    queue_refresh_btn = gr.Button("Refresh", variant="secondary", scale=0)
-                    verify_pass_btn = gr.Button("Run Verification Pass", variant="primary", scale=0)
-                    verify_feedback = gr.Markdown("")
+                    queue_refresh_btn = gr.Button(
+                        "Refresh",
+                        variant="secondary",
+                        scale=0,
+                        min_width=160,
+                    )
+                    verify_pass_btn = gr.Button(
+                        "Run Verification Pass",
+                        variant="primary",
+                        scale=0,
+                        min_width=240,
+                    )
+                verify_feedback = gr.Markdown("")
 
         # -------------------------------------------------------------------
         # Event wiring: Tab 1
