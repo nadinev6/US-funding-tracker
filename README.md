@@ -18,7 +18,7 @@ Built for `#openclawchallenge` (**Workshop Wonders** track, with **NVIDIA OpenSh
   <a href="https://huggingface.co/spaces"><img src="https://img.shields.io/badge/Deploy-Hugging%20Face%20Spaces-FFD21E?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face Spaces Ready" /></a>
   <a href="https://www.grants.gov"><img src="https://img.shields.io/badge/API-Grants.gov%20v1-1B4965?style=flat-square" alt="Grants.gov Public API" /></a>
   <a href="https://www.sbir.gov"><img src="https://img.shields.io/badge/Sources-SBIR.gov%20%7C%20SBA.gov%20%7C%20State%20.gov-2A9D8F?style=flat-square" alt="SBIR SBA State Portals" /></a>
-  <a href="https://platform.openai.com"><img src="https://img.shields.io/badge/LLM%20Tool%20Loop-OpenClaw%20%2F%20OpenAI-412991?style=flat-square&logo=openai&logoColor=white" alt="OpenClaw / OpenAI Tool Calling" /></a>
+  <a href="https://openrouter.ai"><img src="https://img.shields.io/badge/LLM%20Tool%20Loop-OpenRouter%20%7C%20Nemotron%20%2F%20Gemma-412991?style=flat-square" alt="OpenRouter Free Tool-Calling Models" /></a>
   <a href="https://docs.astral.sh/uv/"><img src="https://img.shields.io/badge/Deps-uv%20compatible-DE5FE9?style=flat-square&logo=uv&logoColor=white" alt="uv compatible" /></a>
   <a href="tests/test_agent_loop.py"><img src="https://img.shields.io/badge/Tests-pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest" /></a>
 </p>
@@ -144,7 +144,13 @@ In default `OPENCLAW_MODE=auto`, the app detects and uses the best available bac
    ```bash
    OPENCLAW_MODE=openclaw_local python app.py
    ```
-3. **OpenClaw / OpenAI Tool-Calling API:** Set `OPENAI_API_KEY` (and optionally `OPENCLAW_API_URL` / `OPENCLAW_MODEL`).
+3. **OpenRouter Free Tool-Calling Models (Recommended Zero-Cost Cloud LLM):** Copy `.env.example` to `.env` and add your `OPENROUTER_API_KEY`:
+   ```bash
+   cp .env.example .env
+   # Uses nvidia/nemotron-3.5-lightning:free (with automatic :free fallbacks)
+   python app.py
+   ```
+   *(Supports any OpenAI-compatible API via `OPENCLAW_API_URL` and `OPENCLAW_MODEL`.)*
 4. **Zero-Key / Offline Demo Mode:** Runs the exact same typed Python tools locally with zero API keys required so judges can evaluate every workflow immediately.
 
 ---

@@ -26,6 +26,35 @@ from .tools import (
 )
 
 SKILL_PATH = SKILLS_DIR / "us-funding-researcher" / "SKILL.md"
+OPENROUTER_DEFAULT_URL = "https://openrouter.ai/api/v1"
+OPENROUTER_FREE_FALLBACKS: list[str] = [
+    "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "openrouter/free",
+]
+
+
+def _load_local_dotenv() -> None:
+    """Load key=value pairs from project .env without requiring python-dotenv."""
+    env_path = BASE_DIR / ".env"
+    if not env_path.exists():
+        return
+    try:
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and val and key not in os.environ:
+                os.environ[key] = val
+    except OSError:
+        pass
+
+
+_load_local_dotenv()
 
 TOOL_DEFINITIONS_OPENAI: list[dict[str, Any]] = [
     {
@@ -190,18 +219,52 @@ class FundingResearcherAgent:
         self.last_backend_used = "initializing"
         self.last_tool_trace: list[str] = []
 
+    def _resolve_llm_config(self) -> dict[str, Any] | None:
+        """Resolve active OpenAI-compatible LLM config, preferring OpenRouter when configured."""
+        _load_local_dotenv()
+        openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+        custom_url = os.getenv("OPENCLAW_API_URL", "").strip() or os.getenv("OPENAI_BASE_URL", "").strip()
+        configured_model = os.getenv("OPENCLAW_MODEL", "").strip() or os.getenv("OPENAI_MODEL", "").strip()
+
+        if openrouter_key:
+            primary_model = configured_model or OPENROUTER_FREE_FALLBACKS[0]
+            models = [primary_model] + [m for m in OPENROUTER_FREE_FALLBACKS if m != primary_model]
+            return {
+                "provider": "OpenRouter",
+                "api_key": openrouter_key,
+                "base_url": custom_url or OPENROUTER_DEFAULT_URL,
+                "models": models,
+                "default_headers": {
+                    "HTTP-Referer": "https://github.com/nadinev6/US-funding-tracker",
+                    "X-Title": "US Small Business Funding Researcher & Tracker",
+                },
+            }
+
+        if openai_key or custom_url:
+            return {
+                "provider": "OpenAI-Compatible API" if custom_url else "OpenAI",
+                "api_key": openai_key or os.getenv("OPENCLAW_API_KEY") or "openclaw-local",
+                "base_url": custom_url or None,
+                "models": [configured_model or "gpt-4o-mini"],
+                "default_headers": {},
+            }
+        return None
+
     def get_backend_status(self) -> dict[str, Any]:
         """Return live availability status for OpenClaw Gateway, CLI, and LLM APIs."""
         gateway_up = _is_gateway_reachable(self.gateway_host, self.gateway_port)
-        has_openai = bool(os.getenv("OPENAI_API_KEY") or os.getenv("OPENCLAW_API_URL"))
-        has_anthropic = bool(os.getenv("ANTHROPIC_API_KEY"))
+        llm_cfg = self._resolve_llm_config()
+        has_llm = llm_cfg is not None
 
         if self.mode == "openclaw_gateway" or (self.mode == "auto" and self.openclaw_bin and gateway_up):
             active = "OpenClaw Gateway (ws://127.0.0.1:18789)"
         elif self.mode == "openclaw_local" and self.openclaw_bin:
             active = "OpenClaw Embedded CLI (--local)"
-        elif self.mode == "llm_api" or (self.mode == "auto" and (has_openai or has_anthropic)):
-            active = "OpenClaw Tool Loop (LLM API)"
+        elif self.mode == "llm_api" or (self.mode == "auto" and has_llm):
+            provider = llm_cfg["provider"] if llm_cfg else "LLM API"
+            model_name = llm_cfg["models"][0] if llm_cfg else "auto"
+            active = f"OpenClaw Tool Loop ({provider} · {model_name})"
         else:
             active = "Local Tool Orchestrator (Offline / Zero-Key Ready)"
 
@@ -210,7 +273,9 @@ class FundingResearcherAgent:
             "active_backend": active,
             "openclaw_cli_installed": bool(self.openclaw_bin),
             "openclaw_gateway_running": gateway_up,
-            "llm_api_configured": has_openai or has_anthropic,
+            "llm_api_configured": has_llm,
+            "llm_provider": llm_cfg["provider"] if llm_cfg else None,
+            "llm_model": llm_cfg["models"][0] if llm_cfg else None,
             "session_id": self.session_id,
         }
 
@@ -316,13 +381,13 @@ class FundingResearcherAgent:
                     "tool_trace": self.last_tool_trace,
                 }
 
-        # 2. LLM Tool-Calling Loop (OpenClaw-compatible API / OpenAI)
-        if self.mode == "llm_api" or (
-            self.mode == "auto" and (os.getenv("OPENAI_API_KEY") or os.getenv("OPENCLAW_API_URL"))
-        ):
-            llm_reply = self._run_via_openai_tool_loop(message, chat_history or [], allow_network=allow_network)
+        # 2. LLM Tool-Calling Loop (OpenRouter / OpenClaw-compatible API / OpenAI)
+        if self.mode == "llm_api" or (self.mode == "auto" and status["llm_api_configured"]):
+            llm_reply, used_model = self._run_via_openai_tool_loop(
+                message, chat_history or [], allow_network=allow_network
+            )
             if llm_reply is not None:
-                self.last_backend_used = "llm_tool_loop"
+                self.last_backend_used = used_model or "llm_tool_loop"
                 return {
                     "reply": llm_reply,
                     "backend": self.last_backend_used,
@@ -428,19 +493,25 @@ class FundingResearcherAgent:
         user_message: str,
         chat_history: list[dict[str, str]],
         allow_network: bool = True,
-    ) -> str | None:
+    ) -> tuple[str | None, str | None]:
         if not allow_network:
-            return None
+            return None, None
         try:
             from openai import OpenAI
         except ImportError:
-            return None
+            return None, None
 
-        api_key = os.getenv("OPENAI_API_KEY") or os.getenv("OPENCLAW_API_KEY") or "openclaw-local"
-        base_url = os.getenv("OPENCLAW_API_URL") or os.getenv("OPENAI_BASE_URL")
-        model = os.getenv("OPENCLAW_MODEL") or os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
+        llm_cfg = self._resolve_llm_config()
+        if not llm_cfg:
+            return None, None
 
-        client = OpenAI(api_key=api_key, base_url=base_url) if base_url else OpenAI(api_key=api_key)
+        client_kwargs: dict[str, Any] = {"api_key": llm_cfg["api_key"]}
+        if llm_cfg.get("base_url"):
+            client_kwargs["base_url"] = llm_cfg["base_url"]
+        if llm_cfg.get("default_headers"):
+            client_kwargs["default_headers"] = llm_cfg["default_headers"]
+        client = OpenAI(**client_kwargs)
+
         profile = load_business_profile()
         system_prompt = (
             "You are an OpenClaw US Small Business Funding Researcher & Tracker agent. "
@@ -454,43 +525,66 @@ class FundingResearcherAgent:
             f"Current Business Profile:\n{json.dumps(profile, indent=2)}"
         )
 
-        messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+        base_messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
         for turn in chat_history[-6:]:
             role = turn.get("role")
             content = turn.get("content")
             if role in {"user", "assistant"} and isinstance(content, str):
-                messages.append({"role": role, "content": content})
-        messages.append({"role": "user", "content": user_message})
+                base_messages.append({"role": role, "content": content})
+        base_messages.append({"role": "user", "content": user_message})
 
-        try:
-            for _ in range(5):
-                response = client.chat.completions.create(
-                    model=model,
-                    messages=messages,
-                    tools=TOOL_DEFINITIONS_OPENAI,
-                    tool_choice="auto",
-                    timeout=30.0,
-                )
-                msg = response.choices[0].message
-                if not msg.tool_calls:
-                    return (msg.content or "").strip() or None
-
-                messages.append(msg.model_dump(exclude_none=True))
-                for call in msg.tool_calls:
-                    name = call.function.name
-                    args = json.loads(call.function.arguments or "{}")
-                    result = self._dispatch_tool(name, args, allow_network=allow_network)
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": call.id,
-                            "content": json.dumps(result),
-                        }
+        for model in llm_cfg["models"]:
+            messages = list(base_messages)
+            try:
+                for _ in range(5):
+                    response = client.chat.completions.create(
+                        model=model,
+                        messages=messages,
+                        tools=TOOL_DEFINITIONS_OPENAI,
+                        tool_choice="auto",
+                        timeout=35.0,
                     )
-        except Exception as exc:
-            self.last_tool_trace.append(f"llm_api fallback ({type(exc).__name__})")
-            return None
-        return None
+                    msg = response.choices[0].message
+                    if not msg.tool_calls:
+                        final_text = (msg.content or "").strip()
+                        if final_text:
+                            return final_text, f"{llm_cfg['provider']} · {model}"
+                        break
+
+                    assistant_msg: dict[str, Any] = {
+                        "role": "assistant",
+                        "content": msg.content or "",
+                        "tool_calls": [
+                            {
+                                "id": call.id,
+                                "type": "function",
+                                "function": {
+                                    "name": call.function.name,
+                                    "arguments": call.function.arguments or "{}",
+                                },
+                            }
+                            for call in msg.tool_calls
+                        ],
+                    }
+                    messages.append(assistant_msg)
+                    for call in msg.tool_calls:
+                        name = call.function.name
+                        try:
+                            args = json.loads(call.function.arguments or "{}")
+                        except json.JSONDecodeError:
+                            args = {}
+                        result = self._dispatch_tool(name, args, allow_network=allow_network)
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": call.id,
+                                "content": json.dumps(result),
+                            }
+                        )
+            except Exception as exc:
+                self.last_tool_trace.append(f"llm_api fallback ({model}: {type(exc).__name__})")
+                continue
+        return None, None
 
     def _dispatch_tool(self, name: str, args: dict[str, Any], allow_network: bool = True) -> dict[str, Any]:
         profile = load_business_profile()
