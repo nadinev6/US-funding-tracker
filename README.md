@@ -38,11 +38,11 @@ Built for `#openclawchallenge` (**Workshop Wonders** track, with **NVIDIA OpenSh
 <details>
 <summary><strong>View Individual UI Screenshots (Tab 1 & Tab 2)</strong></summary>
 
-| Research & Track — Business Profile & Live Search | Eligibility Scoring & Auto-Synced Tracker |
+| Business Profile & Settings (US-NY / Voice AI / MWBE) | Tab 2 — OpenClaw Verification Pass (Global NY STEP 13) |
 |---|---|
-| ![Profile Settings](assets/screenshots/01_home_settings.png) | ![Live Tracker Update](assets/screenshots/04_add_to_tracker.png) |
-| **Actionable Funding Brief** | **Community Queue — OpenClaw Verification Pass** |
-| ![Funding Brief](assets/screenshots/05_funding_brief.png) | ![Verification Pass](assets/screenshots/07_community_queue_verified.png) |
+| ![Profile Settings](assets/screenshots/01_home_settings.png) | ![Verification Pass](assets/screenshots/03_verification_pass.png) |
+| **Newly Verified NY Grants Query** | **Auto-Synced Full-Width Tracker (`Drafting`)** |
+| ![Verified NY Grants](assets/screenshots/04_new_verified_ny_grants.png) | ![Live Tracker Update](assets/screenshots/06_add_step13_tracker.png) |
 
 </details>
 

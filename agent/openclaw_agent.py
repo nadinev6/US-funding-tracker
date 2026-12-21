@@ -548,12 +548,18 @@ class FundingResearcherAgent:
 
         # Prevent pure action commands like "Add #1 to my tracker" from accidentally triggering a fresh search
         if (wants_add or wants_update or wants_remove or wants_brief or wants_list_tracker) and not any(
-            w in lowered for w in ("find", "search", "discover", "closing soon")
+            w in lowered for w in ("find", "search", "discover", "closing soon", "what ", "which ", "verified", "new ")
         ):
             wants_search = False
         # Prevent "Score the top 3 against my profile" from triggering a brand-new search if results exist
-        if wants_score and not any(w in lowered for w in ("find", "search", "discover")):
+        if wants_score and not any(
+            w in lowered for w in ("find", "search", "discover", "what ", "which ", "verified", "new ")
+        ):
             wants_search = False
+        # If user asks "What new NY grants were just verified that fit my business profile?",
+        # show the crisp search results cards (which already include fit scores) without duplicating score cards.
+        if wants_search and wants_score and "score" not in lowered and "evaluate" not in lowered:
+            wants_score = False
 
         # Step A: Search
         if wants_search:

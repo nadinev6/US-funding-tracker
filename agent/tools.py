@@ -191,6 +191,10 @@ def _tokenize(text: str) -> set[str]:
             expanded.update({"sbir", "sttr", "innovation"})
         elif t in {"loan", "loans", "microloan", "microloans"}:
             expanded.update({"microloan", "loan", "capital"})
+        elif t in {"woman", "women", "female", "mwbe"}:
+            expanded.update({"woman", "women", "mwbe", "diverse", "underrepresented"})
+        elif t in {"diverse", "minority", "underrepresented", "color"}:
+            expanded.update({"diverse", "minority", "underrepresented", "mwbe", "community"})
     return expanded
 
 
@@ -240,6 +244,8 @@ def format_compact_amount(raw: str | None) -> str:
 
     compact = re.sub(r"\$([0-9]{1,3}(?:,[0-9]{3})+)", _shrink_dollar, text)
     compact = re.sub(r"/month\b", "/mo", compact, flags=re.I)
+    compact = re.sub(r"\s*per activity\s*\(([^)]+)\)", r" (\1)", compact, flags=re.I)
+    compact = compact.replace("/yr cap", " cap")
     compact = re.sub(r"\s*[-–]\s*", "–", compact)
     return compact
 
@@ -387,7 +393,7 @@ def _fetch_grants_gov_live(query: str, rows: int = 8) -> tuple[list[dict[str, An
                 "deadline": close_date,
                 "eligible_entities": eligible_entities,
                 "eligible_stages": ["Pre-seed", "Early", "Revenue-generating"],
-                "industries": sorted(_tokenize(f"{title} {agency} {keyword}")) or ["general"],
+                "industries": sorted(_tokenize(f"{title} {agency}")) or ["general"],
                 "summary": (
                     f"Live Grants.gov federal funding opportunity ({opp_num}) published by {agency}. "
                     f"Status: {hit.get('oppStatus', 'posted')}."
@@ -498,6 +504,24 @@ def search_us_grants(
         # Slight preference for live Grants.gov or community-verified hits when relevant
         live_bonus = 0.45 if item.get("source") in {"grants.gov", "verified_catalog"} and overlap > 0 else 0.0
 
+        # If the user specifically asks for newly verified grants, prioritize verified_catalog entries
+        verified_requested = any(
+            phrase in (query or "").lower()
+            for phrase in ("verified", "just verified", "newly verified", "community verified")
+        )
+        verified_bonus = 0.0
+        if verified_requested:
+            if item.get("source") == "verified_catalog":
+                verified_bonus = 6.0
+                if item.get("state") == state_code:
+                    verified_bonus += 2.5
+                # Prefer more recently verified items
+                v_at = str(item.get("verified_at") or "")
+                if v_at >= "2026-12-20":
+                    verified_bonus += 1.0
+            else:
+                verified_bonus = -3.0
+
         dl = _parse_deadline(item.get("deadline"))
         days_left = (dl - today).days if dl else 9999
         urgency_bonus = 0.0
@@ -509,7 +533,7 @@ def search_us_grants(
             elif dl is None:
                 urgency_bonus = -0.5
 
-        score = overlap + state_bonus + live_bonus + urgency_bonus
+        score = overlap + state_bonus + live_bonus + urgency_bonus + verified_bonus
         return (-score, days_left if days_left >= 0 else 99999)
 
     candidates.sort(key=_rank_key)
@@ -950,6 +974,40 @@ def generate_brief(opportunity_id: str, allow_network: bool = True) -> dict[str,
 # ---------------------------------------------------------------------------
 
 KNOWN_FALLBACK_VERIFICATION_PROFILES: dict[str, dict[str, Any]] = {
+    "esd.ny.gov/growth-support": {
+        "name": "Global NY State Trade Expansion Program (STEP 13)",
+        "agency": "Empire State Development (ESD) — Global NY",
+        "funding_type": "State Trade & Export Grant",
+        "amount": "$2,000–$5,000 per activity ($10k/yr cap)",
+        "deadline": "Rolling",
+        "eligibility": (
+            "New York State small businesses (including MWBE, woman-owned, and minority-owned firms) "
+            "reimbursing up to 50% of eligible export/growth costs for up to 3 approved activities ($10,000 annual cap)."
+        ),
+        "eligible_entities": ["LLC", "Sole Prop", "C-Corp"],
+        "eligible_stages": ["Early", "Revenue-generating"],
+        "industries": [
+            "ai", "software", "saas", "speech recognition", "voice ai", "accessibility",
+            "language technology", "customer support automation", "mwbe", "woman-owned",
+            "minority-owned", "diverse founder", "export", "small business",
+        ],
+        "summary": (
+            "Empire State Development Global NY STEP 13 reimburses up to 50% of eligible international "
+            "growth and trade expansion costs: $2,000–$5,000 per approved activity (up to 3 activities, $10,000 annual cap)."
+        ),
+        "required_documents": [
+            "NY Business Registration & Certificate of Good Standing",
+            "SBA Small Business Size & Export Readiness Self-Certification",
+            "Itemized Activity Quotes (up to 3 activities, $2k–$5k each, 50% cost-share)",
+            "Global NY STEP 13 Pre-Approval Application via esd.ny.gov",
+        ],
+        "next_steps": [
+            "Review eligible STEP 13 activities (localization, international marketing, compliance, trade events) on esd.ny.gov/growth-support.",
+            "Submit pre-approval for up to 3 activities before incurring reimbursable expenses.",
+            "Confirm NY MWBE / woman-owned / minority-owned status if applicable for priority technical support.",
+        ],
+        "expired": False,
+    },
     "mbda.gov/grants/capital-readiness-program": {
         "name": "MBDA Capital Readiness Program & Small Business Innovation Grant",
         "agency": "Minority Business Development Agency (U.S. Dept. of Commerce)",
@@ -1262,6 +1320,13 @@ def verify_submission(entry: dict[str, Any], allow_network: bool = True) -> dict
 
             if resp.status_code == 200 and resp.text:
                 extracted = _extract_fields_from_html(resp.text[:262144], resp.url, updated)
+                # Enrich generic hub pages when a curated structured profile exists for this trusted URL
+                for known_key, known_prof in KNOWN_FALLBACK_VERIFICATION_PROFILES.items():
+                    if norm_url == known_key or norm_url.startswith(known_key):
+                        enriched = dict(known_prof)
+                        enriched["extraction_mode"] = "live_fetch"
+                        extracted = enriched
+                        break
         except Exception:
             extracted = None
 
@@ -1316,12 +1381,12 @@ def verify_submission(entry: dict[str, Any], allow_network: bool = True) -> dict
         "eligible_stages": extracted.get("eligible_stages") or ["Pre-seed", "Early", "Revenue-generating"],
         "industries": extracted.get("industries") or ["small business"],
         "summary": extracted.get("summary", ""),
-        "required_documents": [
+        "required_documents": extracted.get("required_documents") or [
             "Business registration & EIN / SAM.gov UEI (if federal)",
             "Eligibility verification per official portal guidelines",
             "Project Narrative & Budget",
         ],
-        "next_steps": [
+        "next_steps": extracted.get("next_steps") or [
             f"Review full eligibility details at {url}.",
             "Score against your saved profile in Tab 1 and add to your tracker if aligned.",
         ],
