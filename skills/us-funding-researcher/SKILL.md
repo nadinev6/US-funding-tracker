@@ -41,7 +41,15 @@ Always inspect the saved business profile when tailoring recommendations, and us
    ```bash
    python -m agent.cli brief --target "#1"
    ```
-6. **Verify Community Submission Queue (`data/pending_queue.json` -> `data/verified_catalog.json`)**
+6. **Manage Community Submission Queue (`data/pending_queue.json`)**
+   ```bash
+   python -m agent.cli queue
+   python -m agent.cli queue --action remove --target "SUB-20261224-ABC123"
+   # An exact URL can also be used as the target.
+   python -m agent.cli queue --action remove --target "https://www.example.gov/funding"
+   ```
+   - Remove only the submission the user identifies; if a URL is duplicated, ask for its submission ID.
+7. **Verify Community Submissions (`data/pending_queue.json` -> `data/verified_catalog.json`)**
    ```bash
    python -m agent.cli verify-queue
    ```

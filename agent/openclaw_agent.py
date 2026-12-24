@@ -20,6 +20,7 @@ from .tools import (
     load_pending_queue,
     load_tracker,
     manage_tracker,
+    remove_submission,
     run_verification_pass,
     score_eligibility,
     search_us_grants,
@@ -135,6 +136,20 @@ TOOL_DEFINITIONS_OPENAI: list[dict[str, Any]] = [
             "parameters": {"type": "object", "properties": {}},
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "remove_submission",
+            "description": "Remove one entry from data/pending_queue.json by exact submission ID or exact URL.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "target": {"type": "string", "description": "Exact submission ID (for example SUB-20261224-ABC123) or exact URL."},
+                },
+                "required": ["target"],
+            },
+        },
+    },
 ]
 
 
@@ -204,6 +219,16 @@ def _extract_target_ref(text: str) -> str | None:
     m = re.search(r"\b([A-Z]{2,}-[A-Z0-9-]{3,})\b", text)
     if m:
         return m.group(1)
+    return None
+
+
+def _extract_submission_target(text: str) -> str | None:
+    submission_id = re.search(r"\bSUB-\d{8}-[A-Z0-9]+\b", text, re.I)
+    if submission_id:
+        return submission_id.group(0)
+    url = re.search(r"https?://[^\s<>]+", text, re.I)
+    if url:
+        return url.group(0).rstrip(".,);]")
     return None
 
 
@@ -612,6 +637,8 @@ class FundingResearcherAgent:
             return generate_brief(str(args.get("opportunity_id", "#1")), allow_network=allow_network)
         if name == "verify_pending_queue":
             return run_verification_pass(allow_network=allow_network)
+        if name == "remove_submission":
+            return remove_submission(str(args.get("target", "")))
         return {"error": f"Unknown tool: {name}"}
 
     # ------------------------------------------------------------------
@@ -635,6 +662,9 @@ class FundingResearcherAgent:
             w in lowered for w in ("status", "drafting", "submitted", "shortlisted", "researching")
         )
         wants_remove = any(w in lowered for w in ("remove ", "delete ", "drop "))
+        wants_submission_remove = wants_remove and any(
+            term in lowered for term in ("submission", "queue entry", "queued entry")
+        )
         wants_list_tracker = any(
             phrase in lowered for phrase in ("show my tracker", "list tracker", "my tracker", "saved opportunities", "list saved")
         )
@@ -741,7 +771,29 @@ class FundingResearcherAgent:
                 )
 
         # Step E: Remove from Tracker
-        if wants_remove:
+        if wants_remove and wants_submission_remove:
+            target = _extract_submission_target(message)
+            if not target:
+                sections.append(
+                    "Please specify the submission ID or exact URL to remove from the queue."
+                )
+            else:
+                res = self._dispatch_tool(
+                    "remove_submission",
+                    {"target": target},
+                    allow_network=allow_network,
+                )
+                if res.get("error"):
+                    sections.append(f"**Submission Removal Failed:** {res['error']}")
+                else:
+                    removed = res["removed"]
+                    sections.append(
+                        f"### Submission Removed\n\n"
+                        f"Removed **{removed['id']}** ({removed['url']}) from the community queue. "
+                        f"Remaining submissions: **{res['queue_count']}**."
+                    )
+
+        elif wants_remove:
             target = _extract_target_ref(message) or self._guess_title_target(message)
             if not target:
                 sections.append("Please specify which tracker item to remove (e.g., `Remove #1 from my tracker`).")

@@ -30,5 +30,37 @@
     "url": "https://www.ifundwomen.com/grants/ifw-honeycomb-celebration-grant",
     "notes": "$5,000 in unrestricted funding for a US small business owner to take a meaningful next step.",
     "is_sample": false
+  },
+  {
+    "id": "VERIFIED-SHE-SEALS-THE-DEAL",
+    "opportunity": "She Seals the Deal Grant",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Jennifer Blake Co. / JBG Ventures",
+    "funding_type": "Private Business Grant",
+    "amount": "$5,000",
+    "deadline": "Rolling",
+    "fit_score": 100,
+    "status": "Researching",
+    "url": "https://www.jenniferblake.co/",
+    "notes": "High priority \u2014 shortlist or start drafting immediately.",
+    "is_sample": false
+  },
+  {
+    "id": "VERIFIED-HUSTLERS-MICROGRANT",
+    "opportunity": "Hustler's Microgrant (HerSuiteSpot)",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "HerSuiteSpot",
+    "funding_type": "Microgrant",
+    "amount": "$1,000",
+    "deadline": "Rolling",
+    "fit_score": 100,
+    "status": "Researching",
+    "url": "https://www.hersuitespot.com/hustlersgrant/",
+    "notes": "High priority \u2014 shortlist or start drafting immediately.",
+    "is_sample": false
   }
 ]

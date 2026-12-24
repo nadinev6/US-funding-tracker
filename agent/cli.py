@@ -13,6 +13,7 @@ from .tools import (
     load_pending_queue,
     load_verified_catalog,
     manage_tracker,
+    remove_submission,
     run_verification_pass,
     score_eligibility,
     search_us_grants,
@@ -58,7 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     p_verify = sub.add_parser("verify-queue", help="Run OpenClaw verification over all pending queue items.")
     p_verify.add_argument("--offline", action="store_true", help="Use offline fallback extractor only.")
 
-    sub.add_parser("queue", help="List all entries in data/pending_queue.json.")
+    p_queue = sub.add_parser("queue", help="List or remove entries in data/pending_queue.json.")
+    p_queue.add_argument("--action", default="list", choices=["list", "remove"])
+    p_queue.add_argument("--target", default="", help="Exact submission ID or exact URL (required for remove).")
     sub.add_parser("verified", help="List all entries in data/verified_catalog.json.")
 
     args = parser.parse_args(argv)
@@ -108,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "verify-queue":
         result = run_verification_pass(allow_network=not args.offline)
     elif args.command == "queue":
-        result = {"items": load_pending_queue()}
+        result = remove_submission(args.target) if args.action == "remove" else {"items": load_pending_queue()}
     elif args.command == "verified":
         result = {"items": load_verified_catalog()}
     else:

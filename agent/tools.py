@@ -138,6 +138,31 @@ def save_pending_queue(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return entries
 
 
+def remove_submission(target: str) -> dict[str, Any]:
+    """Remove a queued submission by its exact ID or URL."""
+    cleaned_target = str(target or "").strip()
+    if not cleaned_target:
+        return {"error": "Submission ID or exact URL is required."}
+
+    queue = load_pending_queue()
+    id_matches = [
+        index for index, entry in enumerate(queue)
+        if str(entry.get("id", "")).casefold() == cleaned_target.casefold()
+    ]
+    matches = id_matches or [
+        index for index, entry in enumerate(queue)
+        if str(entry.get("url", "")).strip() == cleaned_target
+    ]
+    if not matches:
+        return {"error": f"No queued submission matches '{cleaned_target}'."}
+    if len(matches) > 1:
+        return {"error": "Multiple submissions match this URL; remove the intended entry by its submission ID."}
+
+    removed = queue.pop(matches[0])
+    save_pending_queue(queue)
+    return {"removed": removed, "queue_count": len(queue)}
+
+
 def load_verified_catalog() -> list[dict[str, Any]]:
     path = resolve_data_path("verified_catalog.json")
     if not path.exists():

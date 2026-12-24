@@ -536,5 +536,52 @@
     "url": "https://www.hersuitespot.com/hustlersgrant/",
     "source": "verified_catalog",
     "verified_at": "2026-12-20T11:50:00Z"
+  },
+  {
+    "id": "VERIFIED-MBDA-CAPITAL-READINESS-PROGR",
+    "name": "MBDA Capital Readiness Program & Small Business Innovation Grant",
+    "opportunity": "MBDA Capital Readiness Program & Small Business Innovation Grant",
+    "scope": "Federal",
+    "state": "ALL",
+    "country": "US",
+    "agency": "Minority Business Development Agency (U.S. Dept. of Commerce)",
+    "funding_type": "Federal Non-Dilutive Grant",
+    "amount": "$50,000 - $250,000",
+    "deadline": "2027-04-15",
+    "eligibility": "US small businesses and early-stage founders accessing capital readiness and technical assistance.",
+    "entity_type": "LLC, Sole Prop, C-Corp, Nonprofit",
+    "eligible_entities": [
+      "LLC",
+      "Sole Prop",
+      "C-Corp",
+      "Nonprofit"
+    ],
+    "eligible_stages": [
+      "Pre-seed",
+      "Early",
+      "Revenue-generating"
+    ],
+    "industries": [
+      "small business",
+      "ai",
+      "software",
+      "saas",
+      "clean tech",
+      "general",
+      "capital readiness"
+    ],
+    "summary": "Federal MBDA initiative funding technical assistance, incubator resources, and non-dilutive capital access for US small businesses.",
+    "required_documents": [
+      "Business registration & EIN / SAM.gov UEI (if federal)",
+      "Eligibility verification per official portal guidelines",
+      "Project Narrative & Budget"
+    ],
+    "next_steps": [
+      "Review full eligibility details at https://www.mbda.gov/grants/capital-readiness-program.",
+      "Score against your saved profile in Tab 1 and add to your tracker if aligned."
+    ],
+    "url": "https://www.mbda.gov/grants/capital-readiness-program",
+    "source": "verified_catalog",
+    "verified_at": "2026-12-24T20:55:47Z"
   }
 ]

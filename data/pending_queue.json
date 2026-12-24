@@ -6,8 +6,8 @@
     "state": "ALL",
     "note": "Federal MBDA Capital Readiness grant supporting early-stage entrepreneurs with technical assistance and non-dilutive capital access.",
     "submitted_at": "2026-12-20T10:15:00Z",
-    "status": "pending",
-    "verification_reason": "Awaiting OpenClaw verification pass."
+    "status": "verified",
+    "verification_reason": "Verified trusted source (offline fallback); promoted to verified_catalog.json as VERIFIED-MBDA-CAPITAL-READINESS-PROGR."
   },
   {
     "id": "SUB-20261220-002",
@@ -16,8 +16,8 @@
     "state": "ALL",
     "note": "SBA Shuttered Venue Operators Grant \u2014 check if applications are still open.",
     "submitted_at": "2026-12-20T10:20:00Z",
-    "status": "pending",
-    "verification_reason": "Awaiting OpenClaw verification pass."
+    "status": "flagged",
+    "verification_reason": "Broken or removed link (HTTP 404)."
   },
   {
     "id": "SUB-20261220-003",
@@ -26,7 +26,17 @@
     "state": "NY",
     "note": "Guaranteed $50k instant NY business grant with $99 processing fee.",
     "submitted_at": "2026-12-20T10:25:00Z",
-    "status": "pending",
-    "verification_reason": "Awaiting OpenClaw verification pass."
+    "status": "flagged",
+    "verification_reason": "Untrusted domain 'free-instant-smallbiz-cash.biz' (requires .gov, .edu, .org, or known foundation); suspicious cues: processing fee, free-instant \u2014 blocked without fetching."
+  },
+  {
+    "id": "SUB-20261224-F86A9C",
+    "url": "https://freedfellowship.com/",
+    "scope": "Federal",
+    "state": "ALL",
+    "note": "",
+    "submitted_at": "2026-12-24T21:32:36Z",
+    "status": "rejected",
+    "verification_reason": "Duplicate: already exists in verified_catalog.json (VERIFIED-FREED-FELLOWSHIP)."
   }
 ]

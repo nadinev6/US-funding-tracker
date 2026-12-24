@@ -22,6 +22,7 @@ from agent.tools import (
     load_tracker,
     load_verified_catalog,
     manage_tracker,
+    remove_submission,
     run_verification_pass,
     save_business_profile,
     save_pending_queue,
@@ -168,4 +169,26 @@ def test_community_submission_queue_and_verification_pass():
 
     # Confirm personal funding_tracker.json was NOT mutated by the community queue
     assert all("MBDA" not in it.get("id", "") for it in load_tracker())
+
+
+def test_remove_community_submission_by_id_or_exact_url():
+    first = submit_opportunity("https://example.gov/first")["submitted"]
+    second = submit_opportunity("https://example.gov/second")["submitted"]
+
+    removed_by_id = remove_submission(first["id"])
+    assert removed_by_id["removed"]["id"] == first["id"]
+
+    removed_by_url = remove_submission(second["url"])
+    assert removed_by_url["removed"]["id"] == second["id"]
+    assert remove_submission("https://example.gov/missing")["error"]
+
+
+def test_agent_removes_community_submission_by_url():
+    entry = submit_opportunity("https://example.gov/to-remove")["submitted"]
+    agent = FundingResearcherAgent(mode="local_tools")
+
+    result = agent.run_turn(f"Remove this submission from the queue: {entry['url']}", allow_network=False)
+
+    assert "Submission Removed" in result["reply"]
+    assert all(item["id"] != entry["id"] for item in load_pending_queue())
 

@@ -70,6 +70,7 @@ OpenClaw operates through a bundled AgentSkill ([`skills/us-funding-researcher/S
 | `manage_tracker(action, item)` | Executes `list`, `add`, `update_status` (`Researching`, `Shortlisted`, `Drafting`, `Submitted`), and `remove` on `data/funding_tracker.json`. Every chat turn refreshes the UI table automatically. |
 | `generate_brief(opportunity_id)` | Produces a structured brief with eligibility highlights, required documents, deadline urgency, and next steps. |
 | `verify_submission(entry)` / `run_verification_pass()` | Vets `pending` submissions in `data/pending_queue.json`: enforces `.gov`/`.edu`/`.org`/known-foundation trust checks & SSRF blocks, safely fetches & extracts fields (with offline fallback), deduplicates against `data/verified_catalog.json`, and gates active vs. expired programs. |
+| `remove_submission(target)` | Removes a community submission from `data/pending_queue.json` by exact submission ID or URL through the scoped CLI/agent tools. |
 
 ---
 
@@ -134,6 +135,8 @@ python deploy_hf_space.py --repo nadinev6/us-funding-tracker
 
 ### 4. OpenClaw Runtime Modes (`OPENCLAW_MODE`)
 In default `OPENCLAW_MODE=auto`, the app detects and uses the best available backend automatically:
+
+To keep the app separate from an existing OpenClaw Gateway (for example, one also serving WhatsApp), set `OPENCLAW_MODE=llm_api` in `.env`. This bypasses the Gateway and uses the configured OpenAI-compatible API directly.
 
 1. **OpenClaw Gateway (Recommended):** Start the local gateway in a second terminal:
    ```bash
